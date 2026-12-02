@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Focus Keeper — telinha</title>
+  <link rel="stylesheet" href="ui.css">
+  <link rel="stylesheet" href="mini.css">
+</head>
+<body>
+  <nav id="tabstrip">
+    <div id="tabs"></div>
+  </nav>
+
+  <div id="toolbar">
+    <button class="icon-btn" id="back" title="Voltar">
+      <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+    </button>
+    <button class="icon-btn" id="forward" title="Avançar">
+      <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
+    <button class="icon-btn" id="reload" title="Recarregar">
+      <svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>
+    </button>
+    <form id="urlForm" autocomplete="off">
+      <input id="url" spellcheck="false" placeholder="Pesquise ou digite um endereço">
+    </form>
+    <button class="icon-btn" id="star" title="Favoritar">
+      <svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>
+    </button>
+    <button class="icon-btn" id="newTab" title="Nova aba">
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+    <button class="icon-btn" id="popout" title="Abrir numa aba normal">
+      <svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+    </button>
+  </div>
+  <div id="progress"></div>
+
+  <main id="views">
+    <section id="home">
+      <div class="home-inner">
+        <form id="homeForm" autocomplete="off">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
+          <input id="homeSearch" spellcheck="false" placeholder="Pesquisar no Google ou digitar URL">
+        </form>
+        <div id="tiles"></div>
+        <form id="addFav" hidden>
+          <input id="favName" placeholder="Nome (ex.: Deezer)">
+          <input id="favUrl" placeholder="Endereço (ex.: deezer.com)">
+          <div class="add-actions">
+            <button type="button" class="btn" id="favCancel">Cancelar</button>
+            <button class="btn primary">Adicionar</button>
+          </div>
+        </form>
+        <p class="home-foot" id="homeFoot"></p>
+      </div>
+    </section>
+  </main>
+
+  <script src="common.js"></script>
+  <script src="hotkey.js"></script>
+  <script src="mini.js"></script>
+</body>
+</html>

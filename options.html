@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Focus Keeper — Opções</title>
+  <link rel="stylesheet" href="ui.css">
+  <style>
+    body { padding: 40px 20px 80px; }
+    .wrap { max-width: 640px; margin: 0 auto; display: grid; gap: 18px; }
+    h1 { display: flex; align-items: center; gap: 12px; font-size: 22px; margin: 0 0 4px; }
+    h1 img { width: 32px; height: 32px; }
+    h2 { font-size: 14px; margin: 0 0 4px; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }
+    .card > p { margin: 0 0 12px; color: var(--muted); }
+    .modes { display: grid; gap: 8px; }
+    .mode {
+      display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 10px;
+      border: 1px solid var(--line); background: var(--panel-2); cursor: pointer;
+    }
+    .mode:has(input:checked) { border-color: var(--accent); }
+    .mode input { accent-color: var(--accent); margin-top: 3px; }
+    .mode small { display: block; color: var(--muted); }
+    textarea {
+      width: 100%; min-height: 120px; resize: vertical; padding: 10px 12px; border-radius: 8px;
+      background: var(--bg); border: 1px solid var(--line); outline: none;
+      font: 12.5px/1.6 ui-monospace, "SF Mono", Consolas, monospace;
+    }
+    textarea:focus { border-color: var(--accent); }
+    .lists { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 560px) { .lists { grid-template-columns: 1fr; } }
+    .lists label b { display: block; margin-bottom: 6px; }
+    .lists label small { display: block; color: var(--muted); margin-top: 4px; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    #saved { color: var(--accent); opacity: 0; transition: opacity .2s; }
+    #saved.show { opacity: 1; }
+    .dim { opacity: .5; }
+    .field { display: grid; gap: 6px; margin-top: 14px; }
+    .field small { color: var(--muted); }
+    .field output { color: var(--muted); font-weight: 400; margin-left: 4px; }
+    .inline { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .inline > input:not([type=color]):not([type=checkbox]) {
+      flex: 1; min-width: 200px; height: 34px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line);
+      background: var(--bg); outline: none;
+    }
+    .inline > input:focus { border-color: var(--accent); }
+    input[type=range] { accent-color: var(--accent); width: 100%; }
+    input[type=color] { width: 40px; height: 32px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); padding: 2px; }
+    .check { display: flex; gap: 6px; align-items: center; color: var(--muted); font-size: 12px; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+    @media (max-width: 560px) { .grid2 { grid-template-columns: 1fr; } }
+    .st.ok { color: var(--accent); }
+    .st.err { color: #f87171; }
+    select { height: 34px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); min-width: 280px; }
+    .prov { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2); display: grid; gap: 8px; }
+    .prov.primary { border-color: var(--accent); }
+    .prov-head { display: flex; align-items: baseline; gap: 8px; }
+    .prov-head b { font-size: 13px; }
+    .prov-head .tag { font-size: 11px; color: var(--accent); }
+    .prov small { color: var(--muted); }
+    .prov .use { margin-left: auto; }
+    .prov .paid {
+      font-size: 11px; font-weight: 600; color: #fbbf24; border: 1px solid rgba(251,191,36,.45);
+      border-radius: 999px; padding: 1px 8px;
+    }
+    .prov .warn {
+      font-size: 12px; color: #fbbf24; background: rgba(251,191,36,.08); border: 1px solid rgba(251,191,36,.3);
+      border-radius: 8px; padding: 8px 10px;
+    }
+    .prov.off .body { display: none; }
+    .prov.off { opacity: .75; }
+    .preview-wrap { margin-top: 14px; display: grid; gap: 6px; }
+    .preview {
+      padding: 22px; border-radius: 10px;
+      background: linear-gradient(90deg, #f4f4f5 0 50%, #1f2937 50% 100%);
+    }
+    .tip-preview {
+      display: inline-block; max-width: 420px; padding: 8px 11px; border: 1px solid var(--c); border-radius: 9px;
+      color: var(--c); font: var(--fs)/1.45 system-ui, sans-serif; background: transparent;
+    }
+    .tip-preview.outline { font-weight: 600; -webkit-text-stroke: 3px rgba(0,0,0,.9); paint-order: stroke fill; text-shadow: 0 0 6px rgba(0,0,0,.55); box-shadow: 0 0 0 1px rgba(0,0,0,.5), inset 0 0 0 1px rgba(0,0,0,.5); }
+    .saved-note { color: var(--accent); opacity: 0; transition: opacity .2s; }
+    .saved-note.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div>
+      <h1><img src="icons/icon128.png" alt="">Focus Keeper</h1>
+      <div class="muted">Os sites acham que a aba está sempre visível e em foco.</div>
+    </div>
+
+    <section class="card">
+      <h2>Onde funcionar</h2>
+      <p>Também vale para players embutidos (iframes) dentro do site.</p>
+      <div class="modes">
+        <label class="mode">
+          <input type="radio" name="mode" value="all">
+          <div><b>Em todos os sites</b><small>Menos os da lista de exceções.</small></div>
+        </label>
+        <label class="mode">
+          <input type="radio" name="mode" value="allowlist">
+          <div><b>Só nos sites que eu escolher</b><small>Mais discreto: nada roda nos outros sites.</small></div>
+        </label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Listas de sites</h2>
+      <p>Um domínio por linha. Subdomínios entram junto (<span class="mono">youtube.com</span> cobre <span class="mono">m.youtube.com</span>). Pode colar a URL inteira.</p>
+      <div class="lists">
+        <label id="allowWrap">
+          <b>Sites escolhidos</b>
+          <textarea id="allowlist" spellcheck="false" placeholder="twitch.tv&#10;tiktok.com"></textarea>
+          <small>Usada no modo "só nos sites que eu escolher".</small>
+        </label>
+        <label>
+          <b>Exceções (nunca rodar)</b>
+          <textarea id="blocklist" spellcheck="false" placeholder="meet.google.com"></textarea>
+          <small>Vale nos dois modos.</small>
+        </label>
+      </div>
+      <div class="actions" style="margin-top:12px">
+        <button class="btn primary" id="saveLists">Salvar listas</button>
+        <span id="saved">Salvo ✓</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>O que esconder do site</h2>
+      <div id="features"></div>
+    </section>
+
+    <section class="card">
+      <h2>Telinha flutuante</h2>
+      <p>Mini navegador por cima da página. Transparência, modo fantasma e tamanho ficam no topo da própria telinha.</p>
+      <label class="row">
+        <div class="label"><b>Seguir ao trocar de aba</b><small>A telinha vai junto para a aba que você abrir. O que estiver tocando recarrega (vídeos do YouTube voltam no mesmo ponto). Desligado: ela fica na aba onde foi aberta e continua tocando lá.</small></div>
+        <span class="switch"><input type="checkbox" id="miniFollow"><span></span></span>
+      </label>
+      <div class="actions" style="margin-top:8px">
+        <button class="btn" id="miniReset">Voltar tamanho e posição padrão</button>
+      </div>
+    </section>
+
+    <section class="card" id="aiCard">
+      <h2>Resposta rápida com IA</h2>
+      <p>Segure <b>Alt</b> e selecione um texto arrastando com o botão esquerdo. Ao soltar o mouse, o texto vai para a IA e a resposta aparece num balão transparente, só com o texto e o contorno. Apertar <b>Alt</b> de novo fecha na hora.</p>
+      <label class="row">
+        <div class="label"><b>Ativar</b><small>Selecionar sem Alt continua normal. Seleções dentro de campos de texto não são enviadas.</small></div>
+        <span class="switch"><input type="checkbox" id="aiEnabled"><span></span></span>
+      </label>
+      <div class="field">
+        <b>Como enviar</b>
+        <div class="modes">
+          <label class="mode"><input type="radio" name="aiTrigger" value="alt"><div><b>Alt + selecionar com o botão esquerdo</b><small>Segure Alt, arraste sobre o texto e solte o mouse. Funciona até em links e em páginas que bloqueiam seleção.</small></div></label>
+          <label class="mode"><input type="radio" name="aiTrigger" value="release"><div><b>Selecionar e soltar</b><small>Toda seleção feita arrastando o mouse é enviada ao soltar.</small></div></label>
+          <label class="mode"><input type="radio" name="aiTrigger" value="hold"><div><b>Selecionar, parar e soltar</b><small>Só envia se você deixar o mouse parado no fim da seleção pelo tempo abaixo. Evita envios sem querer ao copiar texto.</small></div></label>
+          <label class="mode"><input type="radio" name="aiTrigger" value="right"><div><b>Botão direito</b><small>Segure o botão direito sobre o texto selecionado (ou arraste com ele no Windows).</small></div></label>
+        </div>
+      </div>
+      <div class="field">
+        <b>IA</b>
+        <div class="inline">
+          <select id="aiProvider">
+            <option value="groq">Groq (recomendado: grátis, sem cartão e rápido)</option>
+            <option value="gemini">Gemini (Google)</option>
+            <option value="openrouter">OpenRouter (modelos grátis)</option>
+            <option value="claude">Claude (pago)</option>
+            <option value="openai">ChatGPT (pago)</option>
+          </select>
+        </div>
+        <label class="check"><input type="checkbox" id="aiFallback"> Se ela estiver ocupada ou sem limite, tentar sozinho as outras que tiverem chave</label>
+      </div>
+      <div id="provs"></div>
+      <div class="grid2">
+        <div class="field">
+          <label for="aiSeconds"><b>Tempo na tela</b> <output id="aiSecondsOut"></output></label>
+          <input id="aiSeconds" type="range" min="1" max="30" step="1">
+        </div>
+        <div class="field">
+          <label for="aiHold"><b id="aiHoldLabel">Tempo parado</b> <output id="aiHoldOut"></output></label>
+          <input id="aiHold" type="range" min="150" max="1500" step="50">
+        </div>
+        <div class="field">
+          <label for="aiFont"><b>Tamanho do texto</b> <output id="aiFontOut"></output></label>
+          <input id="aiFont" type="range" min="11" max="24" step="1">
+        </div>
+        <div class="field">
+          <label for="aiColor"><b>Cor do texto e do contorno</b></label>
+          <div class="inline"><input id="aiColor" type="color"><label class="check"><input type="checkbox" id="aiOutline"> sombra escura nas letras (legível em qualquer fundo)</label></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="aiPrompt"><b>Instrução para a IA</b></label>
+        <textarea id="aiPrompt" spellcheck="false" style="min-height:80px;font-family:inherit"></textarea>
+      </div>
+      <div class="preview-wrap">
+        <span class="muted">Prévia:</span>
+        <div class="preview"><div id="aiPreview" class="tip-preview">Exemplo de resposta da IA aparecendo por cima da página.</div></div>
+      </div>
+      <div class="actions" style="margin-top:12px">
+        <button class="btn primary" id="aiSave">Salvar</button>
+        <button class="btn" id="aiReset">Restaurar padrão</button>
+        <span id="aiSaved" class="saved-note">Salvo ✓</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Atalhos e backup</h2>
+      <p>Telinha: <b id="shortcutPanel" class="mono">—</b> · Ligar/desligar no site: <b id="shortcut" class="mono">—</b></p>
+      <div class="actions">
+        <button class="btn" id="shortcuts">Mudar atalhos</button>
+        <button class="btn" id="export">Exportar configurações</button>
+        <button class="btn" id="import">Importar</button>
+        <input type="file" id="importFile" accept="application/json" hidden>
+        <button class="btn" id="reset">Restaurar padrão</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="common.js"></script>
+  <script src="features.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

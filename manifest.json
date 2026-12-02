@@ -1,0 +1,82 @@
+{
+  "manifest_version": 3,
+  "name": "Focus Keeper",
+  "short_name": "Focus Keeper",
+  "version": "2.7.0",
+  "description": "Sites acham que a aba está sempre em foco. Com telinha flutuante e transparente (Alt+J) para YouTube, Spotify e mais.",
+  "minimum_chrome_version": "120",
+  "permissions": [
+    "storage",
+    "scripting",
+    "tabs",
+    "declarativeNetRequestWithHostAccess",
+    "favicon"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Focus Keeper",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "options_page": "options.html",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "commands": {
+    "toggle-mini": {
+      "suggested_key": {
+        "default": "Alt+J"
+      },
+      "description": "Mostrar/esconder a telinha flutuante"
+    },
+    "toggle-site": {
+      "suggested_key": {
+        "default": "Alt+Shift+F"
+      },
+      "description": "Ligar/desligar no site atual"
+    },
+    "toggle-global": {
+      "description": "Ligar/desligar a extensão inteira"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "common.js",
+        "hotkey.js",
+        "panelbridge.js",
+        "quickai.js"
+      ],
+      "all_frames": true,
+      "run_at": "document_start"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "mini.html",
+        "icons/icon32.png"
+      ],
+      "matches": [
+        "<all_urls>"
+      ],
+      "use_dynamic_url": true
+    }
+  ]
+}
