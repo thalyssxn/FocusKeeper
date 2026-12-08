@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Focus Keeper",
   "short_name": "Focus Keeper",
-  "version": "2.7.0",
+  "version": "2.8.0",
   "description": "Sites acham que a aba está sempre em foco. Com telinha flutuante e transparente (Alt+J) para YouTube, Spotify e mais.",
   "minimum_chrome_version": "120",
   "permissions": [
@@ -50,6 +50,9 @@
     },
     "toggle-global": {
       "description": "Ligar/desligar a extensão inteira"
+    },
+    "toggle-stealth": {
+      "description": "Ligar/desligar o Modo Stealth"
     }
   },
   "content_scripts": [
@@ -61,7 +64,8 @@
         "common.js",
         "hotkey.js",
         "panelbridge.js",
-        "quickai.js"
+        "quickai.js",
+        "stealth.js"
       ],
       "all_frames": true,
       "run_at": "document_start"

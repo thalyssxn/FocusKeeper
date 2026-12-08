@@ -1,4 +1,4 @@
-# Focus Keeper 2.7
+# Focus Keeper 2.8
 
 Faz os sites acharem que a aba está sempre visível e em foco. Vídeos, lives e aulas continuam rodando quando você troca de aba, minimiza o Chrome ou clica em outro programa.
 
@@ -67,6 +67,15 @@ Limites: dependendo das configurações de cookies do Chrome, sites dentro da te
 - A chamada é feita pelo service worker da extensão direto na API escolhida, com a sua chave; as chaves ficam só no `chrome.storage.local` deste computador.
 - No modo botão direito, arrastar com ele para selecionar só funciona no Windows.
 
+## Modo Stealth
+
+Esconde o destaque azul quando você seleciona um texto. O texto continua selecionado de verdade (dá para copiar e mandar para a IA). Liga e desliga pelo popup (vale na hora, sem recarregar) e as subopções ficam em **Opções → Modo Stealth**:
+
+- **Onde esconder:** *Em toda seleção* (qualquer texto, inclusive em campos de texto) ou *Só na seleção com Alt* (só o trecho que vai para a IA; nesse modo a extensão nem cria uma seleção real, só lê o texto).
+- **Como fica:** *Invisível total* (nenhum destaque) ou *Discreto* (um cinza bem clarinho para você se orientar).
+- Vale em todas as páginas, em iframes e dentro da telinha flutuante. Há um atalho opcional ("Ligar/desligar o Modo Stealth") para definir em `chrome://extensions/shortcuts`.
+- Não funciona em páginas internas do Chrome, no leitor de PDF do Chrome e em editores que desenham a própria seleção (como o Google Docs).
+
 ## Controles
 
 - **Popup:** liga/desliga geral, botão para o site atual, contador de detecções bloqueadas e os recursos acima.
@@ -80,6 +89,7 @@ Limites: dependendo das configurações de cookies do Chrome, sites dentro da te
 - `main.js` roda no contexto da página (MAIN world) no `document_start`, em todos os frames, e faz o spoof. As funções alteradas continuam respondendo `[native code]` no `toString()`.
 - `isolated.js` lê as configurações e avisa o `main.js` se deve agir naquela página.
 - `overlay.js` desenha a telinha (arrastar, redimensionar, transparência); `mini.html/js/css` é o mini navegador dentro dela; `panelbridge.js` roda só nas páginas abertas no mini navegador e informa endereço/título.
+- `stealth.js` aplica o Modo Stealth em cada página.
 - `quickai.js` cuida do gesto do mouse e do balão transparente; as chamadas às IAs ficam em `background.js`.
 - `background.js` registra os scripts dinamicamente (sites da lista de exceções nem recebem o script), atualiza o badge e cuida do contador e dos atalhos.
 

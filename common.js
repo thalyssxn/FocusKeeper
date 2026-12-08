@@ -150,6 +150,31 @@
     return s;
   }
 
+  // Modo Stealth: hide the blue selection highlight
+  const STEALTH_DEFAULTS = Object.freeze({
+    enabled: false,
+    scope: 'all',        // 'all' = every selection; 'alt' = only the Alt selection sent to the AI
+    style: 'invisible'   // 'invisible' = no highlight at all; 'subtle' = faint gray
+  });
+  function stealthWithDefaults(stored) {
+    const s = Object.assign(clone(STEALTH_DEFAULTS), stored || {});
+    s.enabled = !!s.enabled;
+    if (s.scope !== 'all' && s.scope !== 'alt') s.scope = STEALTH_DEFAULTS.scope;
+    if (s.style !== 'invisible' && s.style !== 'subtle') s.style = STEALTH_DEFAULTS.style;
+    return s;
+  }
+  const SUBTLE_BG = 'rgba(128, 128, 128, 0.18)';
+  /** User-origin CSS for the current Stealth settings ('' when nothing to inject). */
+  function stealthCss(s) {
+    s = stealthWithDefaults(s);
+    if (!s.enabled) return '';
+    // the Alt selection in 'alt' scope is drawn as a named highlight instead of a real selection
+    const hl = `::highlight(fk-stealth) { background-color: ${s.style === 'subtle' ? SUBTLE_BG : 'transparent'} !important; color: inherit !important; }`;
+    if (s.scope === 'alt') return hl;
+    const bg = s.style === 'subtle' ? SUBTLE_BG : 'transparent';
+    return `::selection { background-color: ${bg} !important; color: inherit !important; text-shadow: none !important; }\n` + hl;
+  }
+
   /** Providers to ask, in order: the chosen one, then (if fallback) the others that are on and have a key. */
   function aiOrder(a) {
     const rest = a.fallback ? AI_ORDER.filter((p) => p !== a.provider) : [];
@@ -165,5 +190,5 @@
     } catch (_) { return ''; }
   }
 
-  root.FK = { DEFAULTS, withDefaults, normalizeHost, cleanList, hostInList, matchingEntry, isActiveForHost, hostFromUrl, toggleSite, AI_DEFAULTS, AI_PROVIDERS, AI_ORDER, aiWithDefaults, aiOrder };
+  root.FK = { DEFAULTS, withDefaults, normalizeHost, cleanList, hostInList, matchingEntry, isActiveForHost, hostFromUrl, toggleSite, AI_DEFAULTS, AI_PROVIDERS, AI_ORDER, aiWithDefaults, aiOrder, STEALTH_DEFAULTS, stealthWithDefaults, stealthCss };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

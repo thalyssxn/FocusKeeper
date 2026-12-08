@@ -74,6 +74,8 @@
     const cmds = await chrome.commands.getAll();
     const c = cmds.find((x) => x.name === 'toggle-site');
     const p = cmds.find((x) => x.name === 'toggle-mini');
+    const sCmd = cmds.find((x) => x.name === 'toggle-stealth');
+    if ($('shortcutStealth')) $('shortcutStealth').textContent = (sCmd && sCmd.shortcut) || 'nenhum (defina em Mudar atalhos)';
     $('shortcut').textContent = (c && c.shortcut) || 'nenhum';
     $('shortcutPanel').textContent = (p && p.shortcut) || 'Alt+J';
   } catch (_) {}
@@ -96,6 +98,44 @@
     await chrome.storage.local.remove('miniGeom');
     $('miniReset').textContent = 'Pronto: vale na próxima vez que abrir';
   });
+
+  // ---------------- Modo Stealth ----------------
+  let stealth = FK.stealthWithDefaults((await chrome.storage.local.get('stealth')).stealth);
+  function stealthRender() {
+    $('stOn').checked = stealth.enabled;
+    for (const r of document.querySelectorAll('input[name=stScope]')) r.checked = r.value === stealth.scope;
+    for (const r of document.querySelectorAll('input[name=stStyle]')) r.checked = r.value === stealth.style;
+    document.querySelector('.st-sub').classList.toggle('dim', !stealth.enabled);
+    // extension pages don't receive the injected stylesheet, so the preview applies it itself
+    let st = document.getElementById('stPreviewCss');
+    if (!st) { st = document.createElement('style'); st.id = 'stPreviewCss'; document.head.appendChild(st); }
+    const bg = stealth.style === 'subtle' ? 'rgba(128,128,128,.18)' : 'transparent';
+    st.textContent = stealth.enabled && stealth.scope === 'all'
+      ? `.st-preview ::selection { background-color: ${bg} !important; color: inherit !important; }` : '';
+  }
+  async function stealthAltNote() {
+    const a = FK.aiWithDefaults((await chrome.storage.local.get('ai')).ai);
+    $('stAltNote').textContent = a.trigger === 'alt' && a.enabled ? ''
+      : ' Atenção: a seleção com Alt só existe com "Resposta rápida" ligada e o modo "Alt + selecionar".';
+  }
+  async function stealthSave() {
+    stealth = FK.stealthWithDefaults({
+      enabled: $('stOn').checked,
+      scope: (document.querySelector('input[name=stScope]:checked') || {}).value,
+      style: (document.querySelector('input[name=stStyle]:checked') || {}).value
+    });
+    await chrome.storage.local.set({ stealth });
+    stealthRender();
+  }
+  $('stOn').addEventListener('change', stealthSave);
+  for (const r of document.querySelectorAll('input[name=stScope], input[name=stStyle]')) r.addEventListener('change', stealthSave);
+  chrome.storage.onChanged.addListener((ch, area) => {
+    if (area !== 'local') return;
+    if (ch.stealth) { stealth = FK.stealthWithDefaults(ch.stealth.newValue); stealthRender(); }
+    if (ch.ai) stealthAltNote();
+  });
+  stealthRender();
+  stealthAltNote();
 
   // ---------------- Resposta rápida ----------------
   let ai = FK.aiWithDefaults((await chrome.storage.local.get('ai')).ai);

@@ -78,6 +78,11 @@
       color: var(--c); font: var(--fs)/1.45 system-ui, sans-serif; background: transparent;
     }
     .tip-preview.outline { font-weight: 600; -webkit-text-stroke: 3px rgba(0,0,0,.9); paint-order: stroke fill; text-shadow: 0 0 6px rgba(0,0,0,.55); box-shadow: 0 0 0 1px rgba(0,0,0,.5), inset 0 0 0 1px rgba(0,0,0,.5); }
+    .st-sub.dim { opacity: .5; pointer-events: none; }
+    .warn-inline { display: block; color: #fbbf24; }
+    .st-preview { border-radius: 10px; overflow: hidden; }
+    .st-preview p { margin: 0; padding: 14px 16px; background: #f4f4f5; color: #18181b; font-size: 14px; }
+    .st-preview p.dark { background: #1f2937; color: #e5e7eb; }
     .saved-note { color: var(--accent); opacity: 0; transition: opacity .2s; }
     .saved-note.show { opacity: 1; }
   </style>
@@ -139,6 +144,35 @@
       </label>
       <div class="actions" style="margin-top:8px">
         <button class="btn" id="miniReset">Voltar tamanho e posição padrão</button>
+      </div>
+    </section>
+
+    <section class="card" id="stealthCard">
+      <h2>Modo Stealth</h2>
+      <p>Esconde o destaque azul quando você seleciona um texto. O texto continua selecionado de verdade (dá para copiar e mandar para a IA). Também liga e desliga pelo popup.</p>
+      <label class="row">
+        <div class="label"><b>Ativar Modo Stealth</b><small>Vale na hora nas abas abertas, sem recarregar. Também vale dentro da telinha flutuante.</small></div>
+        <span class="switch"><input type="checkbox" id="stOn"><span></span></span>
+      </label>
+      <div class="st-sub">
+        <div class="field">
+          <b>Onde esconder</b>
+          <div class="modes">
+            <label class="mode"><input type="radio" name="stScope" value="all"><div><b>Em toda seleção</b><small>Qualquer texto que você selecionar, com ou sem Alt, inclusive em campos de texto.</small></div></label>
+            <label class="mode"><input type="radio" name="stScope" value="alt"><div><b>Só na seleção com Alt</b><small>Só o trecho que vai para a IA. As outras seleções continuam azuis.<span id="stAltNote" class="warn-inline"></span></small></div></label>
+          </div>
+        </div>
+        <div class="field">
+          <b>Como fica</b>
+          <div class="modes">
+            <label class="mode"><input type="radio" name="stStyle" value="invisible"><div><b>Invisível total</b><small>Nenhum destaque. Você não vê o que está selecionado.</small></div></label>
+            <label class="mode"><input type="radio" name="stStyle" value="subtle"><div><b>Discreto</b><small>Um cinza bem clarinho, quase imperceptível, só para você se orientar.</small></div></label>
+          </div>
+        </div>
+        <div class="preview-wrap">
+          <span class="muted">Prévia (selecione o texto abaixo):</span>
+          <div class="st-preview"><p>Selecione esta frase para ver como fica a seleção com o Modo Stealth.</p><p class="dark">E aqui num fundo escuro, para comparar.</p></div>
+        </div>
       </div>
     </section>
 
@@ -207,7 +241,7 @@
 
     <section class="card">
       <h2>Atalhos e backup</h2>
-      <p>Telinha: <b id="shortcutPanel" class="mono">—</b> · Ligar/desligar no site: <b id="shortcut" class="mono">—</b></p>
+      <p>Telinha: <b id="shortcutPanel" class="mono">—</b> · Ligar/desligar no site: <b id="shortcut" class="mono">—</b> · Modo Stealth: <b id="shortcutStealth" class="mono">—</b></p>
       <div class="actions">
         <button class="btn" id="shortcuts">Mudar atalhos</button>
         <button class="btn" id="export">Exportar configurações</button>

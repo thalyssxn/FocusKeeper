@@ -77,6 +77,21 @@
     window.close();
   });
 
+  // Modo Stealth quick switch (sub-options live in Opções)
+  let stealth = FK.stealthWithDefaults((await chrome.storage.local.get('stealth')).stealth);
+  const renderStealth = () => {
+    $('stealthOn').checked = stealth.enabled;
+    $('stealthRow').classList.toggle('on', stealth.enabled);
+    $('stealthDesc').textContent = !stealth.enabled ? 'Esconde o azul da seleção'
+      : (stealth.scope === 'alt' ? 'Só na seleção com Alt' : 'Em toda seleção') + ' · ' + (stealth.style === 'subtle' ? 'discreto' : 'invisível');
+  };
+  $('stealthOn').addEventListener('change', async () => {
+    stealth.enabled = $('stealthOn').checked;
+    await chrome.storage.local.set({ stealth });
+    renderStealth();
+  });
+  renderStealth();
+
   $('openMini').addEventListener('click', async () => {
     try { await chrome.runtime.sendMessage({ type: 'fk-mini-toggle', tabId: tab && tab.id }); } catch (_) {}
     window.close();

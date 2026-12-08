@@ -10,6 +10,30 @@
   window.__fkQuickAI = true;
 
   let cfg = null;
+  let stealth = FK.stealthWithDefaults(null);
+  chrome.storage.local.get('stealth').then((r) => { stealth = FK.stealthWithDefaults(r.stealth); }).catch(() => {});
+  try {
+    chrome.storage.onChanged.addListener((ch, area) => { if (area === 'local' && ch.stealth) stealth = FK.stealthWithDefaults(ch.stealth.newValue); });
+  } catch (_) {}
+  // Stealth "only the Alt selection": no real selection is made, the text comes from a Range and
+  // the drag is drawn (or not) as a named CSS highlight styled by the background's user stylesheet
+  const stealthAlt = () => stealth.enabled && stealth.scope === 'alt';
+  const hasHighlights = typeof CSS !== 'undefined' && CSS.highlights && typeof Highlight === 'function';
+  function setStealthHighlight(range) {
+    if (!hasHighlights) return;
+    try {
+      if (range) CSS.highlights.set('fk-stealth', new Highlight(range));
+      else CSS.highlights.delete('fk-stealth');
+    } catch (_) {}
+  }
+  function rangeBetween(a, b) {
+    const r = document.createRange();
+    r.setStart(a.node, a.offset);
+    r.setEnd(b.node, b.offset);
+    if (r.collapsed) { r.setStart(b.node, b.offset); r.setEnd(a.node, a.offset); } // dragged backwards
+    return r;
+  }
+
   const load = () => chrome.storage.local.get('ai').then((r) => { cfg = FK.aiWithDefaults(r.ai); }).catch(() => {});
   load();
   try {
@@ -43,7 +67,8 @@
     e.preventDefault();                 // no native selection / link or image drag
     altUsed = true;
     const start = caretAt(e.clientX, e.clientY);
-    adown = { x: e.clientX, y: e.clientY, start, moved: false };
+    adown = { x: e.clientX, y: e.clientY, start, moved: false, range: null };
+    setStealthHighlight(null);
     try { getSelection().removeAllRanges(); } catch (_) {}
   }, true);
 
@@ -55,6 +80,10 @@
     e.preventDefault();
     const end = caretAt(e.clientX, e.clientY);
     if (!adown.start || !end) return;
+    if (stealthAlt()) {
+      try { adown.range = rangeBetween(adown.start, end); setStealthHighlight(adown.range); } catch (_) {}
+      return;
+    }
     try { getSelection().setBaseAndExtent(adown.start.node, adown.start.offset, end.node, end.offset); } catch (_) {}
   }, true);
 
@@ -66,8 +95,16 @@
     swallowClick = true;                // Alt+click on a link would download it
     setTimeout(() => { swallowClick = false; }, 400);
     const x = e.clientX, y = e.clientY;
+    if (d.range) {
+      const text = d.range.toString().replace(/\s+\n/g, '\n').trim();
+      if (text.length >= 2) trigger(x, y, text);
+      return;
+    }
     setTimeout(() => { if (selText().length >= 2) trigger(x, y); }, 0);
   }, true);
+
+  // the faint Alt highlight goes away with the next click
+  addEventListener('mousedown', (e) => { if (!e.altKey) setStealthHighlight(null); }, true);
 
   addEventListener('click', (e) => {
     if (!swallowClick) return;
@@ -232,8 +269,8 @@
       .trim();
   }
 
-  async function trigger(x, y) {
-    const text = selText().slice(0, 6000);
+  async function trigger(x, y, given) {
+    const text = (given != null ? given : selText()).slice(0, 6000);
     if (!text) return;
     anchor = { x, y };
     const id = ++reqId;
@@ -260,6 +297,7 @@
     if (!visible() && !(tip && tip.classList.contains('wait'))) return;
     reqId++;           // also drops an answer that is still on its way
     hide();
+    setStealthHighlight(null);
     swallowAltUp = true;
     e.preventDefault();
   }, true);

@@ -467,9 +467,22 @@ chrome.tabs.onRemoved.addListener(async (tabId) => {
   if (m.tab === tabId) chrome.storage.session.remove('miniTab');
 });
 
+// ---------------- Modo Stealth ----------------
+// Applied by stealth.js in every page and frame (Chrome ignores ::selection rules injected with
+// scripting.insertCSS when painting, so it has to be a stylesheet adopted by the document).
+async function stealthSettings() {
+  return FK.stealthWithDefaults((await chrome.storage.local.get('stealth')).stealth);
+}
+
 // ---------------- keyboard shortcuts ----------------
 chrome.commands.onCommand.addListener(async (command, tab) => {
   if (command === 'toggle-mini') { miniToggle(tab); return; }
+  if (command === 'toggle-stealth') {
+    const st = await stealthSettings();
+    st.enabled = !st.enabled;
+    await chrome.storage.local.set({ stealth: st });
+    return;
+  }
   const s = await getSettings();
   if (command === 'toggle-global') {
     s.enabled = !s.enabled;
@@ -504,7 +517,7 @@ chrome.runtime.onInstalled.addListener(async () => {
   refreshAllTabs();
 });
 
-chrome.runtime.onStartup.addListener(() => {
+chrome.runtime.onStartup.addListener(async () => {
   syncScripts();
   refreshAllTabs();
 });
